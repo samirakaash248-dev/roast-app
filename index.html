@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GET BACK TO WORK</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --red: #ff2323;
+      --yellow: #ffe500;
+      --bg: #0e0e0e;
+      --white: #f5f5f5;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Space Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      padding: 2rem;
+    }
+
+    /* Scanline overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(0,0,0,0.15) 3px,
+        rgba(0,0,0,0.15) 4px
+      );
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Flicker */
+    @keyframes flicker {
+      0%, 97%, 100% { opacity: 1; }
+      98% { opacity: 0.7; }
+      99% { opacity: 0.9; }
+    }
+    body { animation: flicker 6s infinite; }
+
+    .container {
+      max-width: 780px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Glitch header */
+    .headline {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 14vw, 9rem);
+      line-height: 0.9;
+      color: var(--red);
+      position: relative;
+      letter-spacing: 0.04em;
+      text-shadow: 4px 4px 0 #7a0000;
+      animation: glitch 3s infinite;
+    }
+
+    @keyframes glitch {
+      0%, 90%, 100% { clip-path: none; transform: none; }
+      92% { clip-path: polygon(0 10%, 100% 10%, 100% 40%, 0 40%); transform: translateX(-4px); color: var(--yellow); }
+      94% { clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%); transform: translateX(4px); color: var(--red); }
+      96% { clip-path: none; transform: none; color: var(--red); }
+    }
+
+    .sub {
+      font-size: 0.8rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-top: 0.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    /* Roast card */
+    .roast-box {
+      border: 2px solid var(--red);
+      background: rgba(255,35,35,0.05);
+      padding: 2rem 2.5rem;
+      position: relative;
+      margin-bottom: 2.5rem;
+    }
+    .roast-box::before {
+      content: '// CURRENT ROAST';
+      position: absolute;
+      top: -0.7rem;
+      left: 1rem;
+      background: var(--bg);
+      padding: 0 0.5rem;
+      font-size: 0.65rem;
+      color: var(--red);
+      letter-spacing: 0.2em;
+    }
+
+    .roast-text {
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      line-height: 1.65;
+      color: var(--white);
+      min-height: 4rem;
+      transition: opacity 0.3s;
+    }
+
+    /* Stats bar */
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.8rem;
+      color: var(--yellow);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #888;
+      margin-top: 0.2rem;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.85rem 2rem;
+      border: 2px solid;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: transparent;
+    }
+    .btn-primary {
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+    .btn-primary:hover {
+      background: var(--yellow);
+      color: var(--bg);
+    }
+    .btn-secondary {
+      border-color: #444;
+      color: #888;
+    }
+    .btn-secondary:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    /* Shame counter */
+    .shame {
+      margin-top: 2.5rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: #444;
+      text-transform: uppercase;
+    }
+    .shame span {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    /* Diagonal stripe accent */
+    .stripe {
+      position: fixed;
+      width: 400px;
+      height: 8px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--red) 0px, var(--red) 20px,
+        transparent 20px, transparent 30px
+      );
+      opacity: 0.2;
+    }
+    .stripe-top { top: 0; left: 0; right: 0; width: 100%; }
+    .stripe-bottom { bottom: 0; left: 0; right: 0; width: 100%; }
+
+    /* Shame bar */
+    .shame-bar-wrap {
+      height: 4px;
+      background: #1a1a1a;
+      margin: 2rem 0 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .shame-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--red), var(--yellow));
+      transition: width 0.6s ease;
+    }
+    .shame-bar-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #555;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.3rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .roast-text { animation: fadeIn 0.4s ease; }
+  </style>
+</head>
+<body>
+  <div class="stripe stripe-top"></div>
+  <div class="stripe stripe-bottom"></div>
+
+  <div class="container">
+    <div class="headline">CAUGHT.</div>
+    <div class="sub">⚠ Productivity terminal — session intercepted ⚠</div>
+
+    <div class="roast-box">
+      <div class="roast-text" id="roast"></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value" id="visit-count">1</div>
+        <div class="stat-label">Times caught today</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="time-wasted">0</div>
+        <div class="stat-label">Minutes wasted (est.)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="shame-pct">0%</div>
+        <div class="stat-label">Shame level</div>
+      </div>
+    </div>
+
+    <div class="shame-bar-label">
+      <span>Functional human</span>
+      <span>Absolute disaster</span>
+    </div>
+    <div class="shame-bar-wrap">
+      <div class="shame-bar-fill" id="shame-bar" style="width:0%"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="newRoast()">🔥 Roast me harder</button>
+      <button class="btn btn-secondary" onclick="goBack()">← I'll go be productive</button>
+    </div>
+
+    <div class="shame" id="shame-footer"></div>
+  </div>
+
+  <script>
+    const roasts = [
+      "Congratulations. You've successfully opened a distracting website instead of doing literally anything productive. Your ancestors who survived famines and plagues would be so proud.",
+      "Ah yes, this again. The eternal cycle: open browser, tell yourself 'just five minutes', proceed to waste the entire afternoon. You're basically Sisyphus, but less tragic and more pathetic.",
+      "Your future self is watching you do this right now and is physically cringing. They're also unemployed, by the way. Probably unrelated.",
+      "You have tasks. You have deadlines. You have goals you wrote down in that journal you haven't opened in three months. And yet here you are. Incredible.",
+      "This is your brain on 'I'll do it later.' Later never comes. You know this. You've known this for years. And you opened this website anyway. Truly breathtaking behavior.",
+      "Fun fact: the time you spend doing this is time you'll never get back. You're essentially paying with pieces of your life to accomplish absolutely nothing. Enjoy!",
+      "There are people out there right now shipping products, writing books, and building empires. You are here. Let that sink in for a moment.",
+      "Ah, the classic 'just one more scroll.' You've said that 47 times today. At what point does a pattern become a personality trait?",
+      "You know what's wild? You had a plan for today. An actual plan. And the first chance you got, you abandoned it like a hot potato. Truly impressive commitment to avoidance.",
+      "Your to-do list is not getting shorter by you being here. It is, in fact, getting longer. It's adding new items out of spite. That's what's happening right now.",
+      "The Roman Empire fell in 476 AD. Do you know what they were doing the day before? Probably not procrastinating on a website, because that would require having their life together enough to own a computer.",
+      "You set up this blocker yourself. You sat there, deliberately, and configured it. That was the last smart thing you did today.",
+      "This is visit number [COUNT] today. At this rate you'll have a PhD in wasting time by Thursday. Congrats on the academic achievement.",
+      "Whatever you're avoiding right now isn't even that bad. You've built it up in your head into this massive terrifying thing. It's a spreadsheet. Go do the spreadsheet.",
+      "You have 24 hours in a day. You need 7-8 for sleep. That leaves 16 hours. Do you want to report what percentage of those you've used productively today? No? Didn't think so.",
+    ];
+
+    const STORAGE_KEY = 'roast_redirect_data';
+
+    function loadData() {
+      const today = new Date().toDateString();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (d.date === today) return d;
+        }
+      } catch(e) {}
+      return { date: today, visits: 0, timeWasted: 0 };
+    }
+
+    function saveData(d) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch(e) {}
+    }
+
+    let data = loadData();
+    data.visits++;
+    data.timeWasted = data.visits * 7; // assume 7 min per visit
+    saveData(data);
+
+    const shameLevel = Math.min(100, data.visits * 12);
+
+    document.getElementById('visit-count').textContent = data.visits;
+    document.getElementById('time-wasted').textContent = data.timeWasted;
+    document.getElementById('shame-pct').textContent = shameLevel + '%';
+    setTimeout(() => {
+      document.getElementById('shame-bar').style.width = shameLevel + '%';
+    }, 300);
+
+    const footerMsgs = [
+      "Yes, this blocker was your idea. Yes, you're trying to get around it.",
+      "You are not special. Everyone who scrolls thinks they're 'just taking a break.'",
+      "The tasks don't do themselves. Unfortunately.",
+      "You built this prison. You hold the key. Please use it.",
+    ];
+    document.getElementById('shame-footer').textContent = footerMsgs[data.visits % footerMsgs.length];
+
+    let currentRoastIdx = -1;
+    function newRoast() {
+      let idx;
+      do { idx = Math.floor(Math.random() * roasts.length); } while (idx === currentRoastIdx);
+      currentRoastIdx = idx;
+      const el = document.getElementById('roast');
+      el.style.animation = 'none';
+      el.offsetHeight; // reflow
+      el.style.animation = 'fadeIn 0.4s ease';
+      el.textContent = roasts[idx].replace('[COUNT]', data.visits);
+    }
+
+    function goBack() {
+      if (history.length > 1) { history.back(); }
+      else { window.close(); }
+    }
+
+    newRoast();
+  </script>
+</body>
+</html>
